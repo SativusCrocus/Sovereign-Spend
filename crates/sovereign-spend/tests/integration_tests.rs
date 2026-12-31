@@ -821,7 +821,7 @@ async fn test_10_merkle_inclusion_proofs_ed25519_signed_checkpoints_and_stale_re
         compute_merkle_root, generate_inclusion_proof, sign_ledger_checkpoint,
         verify_inclusion_proof, verify_ledger_checkpoint,
     };
-    
+
     let dir = tempdir().unwrap();
     let db_path = dir.path().join("test10_merkle_reaper.db");
     let ledger = SpendLedger::open(&db_path).unwrap();
