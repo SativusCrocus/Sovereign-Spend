@@ -10,7 +10,7 @@ cleanup() {
 }
 trap cleanup EXIT
 cp scripts/sample.toml "$dir/policy.toml"
-cp scripts/operator.py "$dir/"
+cp scripts/spend_admin.py "$dir/"
 cd "$dir"
 "$bin" keygen
 "$bin" sign-policy
@@ -23,8 +23,8 @@ auth() {
   curl -fsS -H "Authorization: Bearer $SOVEREIGN_ADMIN_TOKEN" "$@"
 }
 auth http://127.0.0.1:8788/ledger/summary
-python3 operator.py status
-python3 operator.py reload
+python3 spend_admin.py status
+python3 spend_admin.py reload
 auth -X POST http://127.0.0.1:8788/policy/reload
 echo '# modified' >> policy.toml
 if auth -X POST http://127.0.0.1:8788/policy/reload; then exit 1; fi

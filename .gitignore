@@ -24,3 +24,6 @@ grants/
 /captures/
 /raw/
 /tour.webm
+
+ledger.jsonl
+ledger.csv
