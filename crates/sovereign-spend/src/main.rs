@@ -5,10 +5,10 @@ use clap::{Parser, Subcommand, ValueEnum};
 use tokio::io::BufReader;
 use tracing_subscriber::EnvFilter;
 
-use sovereign_spend::audit_proof::{sign_ledger_checkpoint, verify_ledger_checkpoint, SignedLedgerCheckpoint};
-use sovereign_spend::crypto_policy::{
-    sign_policy_bytes, verify_policy_bytes, write_keypair_files,
+use sovereign_spend::audit_proof::{
+    sign_ledger_checkpoint, verify_ledger_checkpoint, SignedLedgerCheckpoint,
 };
+use sovereign_spend::crypto_policy::{sign_policy_bytes, verify_policy_bytes, write_keypair_files};
 use sovereign_spend::ledger::SpendLedger;
 use sovereign_spend::policy::ExecutionBoundaryPolicy;
 use sovereign_spend::proxy_http::{run_proxy_servers_with_state, ProxyState};
@@ -78,7 +78,12 @@ enum Commands {
         #[arg(long, default_value = "127.0.0.1:8788")]
         admin_listen: SocketAddr,
         /// Random bearer token for all admin routes. Prefer SOVEREIGN_ADMIN_TOKEN.
-        #[arg(long, env = "SOVEREIGN_ADMIN_TOKEN", hide_env_values = true, hide = true)]
+        #[arg(
+            long,
+            env = "SOVEREIGN_ADMIN_TOKEN",
+            hide_env_values = true,
+            hide = true
+        )]
         admin_token: Option<String>,
     },
     /// Transparent stdio JSON-RPC 2.0 MCP child-process wrapper.

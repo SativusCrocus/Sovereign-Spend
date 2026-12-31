@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="380" viewBox="0 0 1200 380" role="img" aria-labelledby="title desc">
+<title id="title">Sovereign Spend · HTTP request path</title>
+<desc id="desc">A local agent sends an HTTP request to the policy guard. Accepted requests reserve budget in SQLite before going to the provider. Usage settles in the ledger. The authenticated admin API operates privately.</desc>
+<style>
+text{font-family:Inter,Arial,sans-serif;fill:#182846;font-size:18px;font-weight:600}
+.caption{font-size:15px;fill:#52647b;font-weight:400}
+.num{font-family:monospace;font-size:15px;fill:#2457ee}
+.flow{stroke:#2359f5;stroke-dasharray:10 16;animation:flow 1.5s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-52}}
+@media(prefers-reduced-motion:reduce){.flow{animation:none}}
+</style>
+<rect width="1200" height="380" rx="24" fill="#f4f7fd"/>
+<text x="40" y="47" class="num">01    /    PRIVATE RUNTIME</text>
+<text x="1160" y="47" text-anchor="end" class="caption">HTTP  ·  JSON + SSE</text>
+<path d="M125 144H1070M600 205v76M1070 205v76H600" stroke="#abc1fa" fill="none" stroke-width="3"/>
+<path d="M125 144H1070M1070 205v76H600V205" fill="none" stroke-width="3" class="flow"/>
+<g transform="translate(36 80)"><rect width="195" height="128" rx="15" fill="white" stroke="#d4e0f5"/><text x="20" y="30" class="num">01</text><text x="20" y="68">Agent</text><text x="20" y="96" class="caption">Loopback · 8787</text></g><path d="M255 138l7 6-7 6" stroke="#2359f5" fill="none" stroke-width="2"/><g transform="translate(269 80)"><rect width="195" height="128" rx="15" fill="white" stroke="#d4e0f5"/><text x="20" y="30" class="num">02</text><text x="20" y="68">Policy guard</text><text x="20" y="96" class="caption">DLP + request limits</text></g><path d="M488 138l7 6-7 6" stroke="#2359f5" fill="none" stroke-width="2"/><g transform="translate(502 80)"><rect width="195" height="128" rx="15" fill="white" stroke="#d4e0f5"/><text x="20" y="30" class="num">03</text><text x="20" y="68">Reservation</text><text x="20" y="96" class="caption">SQLite WAL</text></g><path d="M721 138l7 6-7 6" stroke="#2359f5" fill="none" stroke-width="2"/><g transform="translate(735 80)"><rect width="195" height="128" rx="15" fill="white" stroke="#d4e0f5"/><text x="20" y="30" class="num">04</text><text x="20" y="68">Provider</text><text x="20" y="96" class="caption">Allowed origin</text></g><path d="M954 138l7 6-7 6" stroke="#2359f5" fill="none" stroke-width="2"/><g transform="translate(968 80)"><rect width="195" height="128" rx="15" fill="white" stroke="#d4e0f5"/><text x="20" y="30" class="num">05</text><text x="20" y="68">Settlement</text><text x="20" y="96" class="caption">Usage or estimate</text></g><rect x="36" y="248" width="510" height="94" rx="14" fill="#142646"/>
+<text x="59" y="284" style="fill:white">Authenticated admin API · 8788</text>
+<text x="59" y="314" class="caption" style="fill:#d6e2ff">Review holds, inspect the ledger and freeze requests</text>
+<path d="M546 281H600" stroke="#2457ee" stroke-width="3"/>
+<text x="835" y="318" text-anchor="middle" class="caption">Record settlement and append an audit entry</text>
+</svg>

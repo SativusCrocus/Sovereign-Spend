@@ -80,7 +80,10 @@ fn test_5_ldk_crash_recovery_reconciliation_without_double_pay() {
     assert_eq!(report.payer_proofs_persisted, 1);
     assert_eq!(recovered.total_active_spend_msat().unwrap(), 100_120_000);
 
-    let proof = recovered.get_bolt12_payer_proof(&payment_id).unwrap().unwrap();
+    let proof = recovered
+        .get_bolt12_payer_proof(&payment_id)
+        .unwrap()
+        .unwrap();
     assert_eq!(proof.payer_proof, payer_proof_bytes);
 
     // Replaying sequence #1 is safely skipped
@@ -136,14 +139,17 @@ async fn test_macaroon_caveat_tonic_interceptor_and_oi_kit_policy_hook() {
         invoice_or_offer: "lnbc500u1p0testinvoice".to_string(),
         memo: Some("API compute".to_string()),
     };
-    let (payment_id, token, reserved_msat) = match hook.evaluate_payment(&good_intent).await.unwrap() {
-        PolicyDecision::Approved {
-            payment_id,
-            caveat_token,
-            reserved_msat,
-        } => (payment_id, caveat_token, reserved_msat),
-        PolicyDecision::Rejected { reason } => panic!("expected Approved, got Rejected: {reason}"),
-    };
+    let (payment_id, token, reserved_msat) =
+        match hook.evaluate_payment(&good_intent).await.unwrap() {
+            PolicyDecision::Approved {
+                payment_id,
+                caveat_token,
+                reserved_msat,
+            } => (payment_id, caveat_token, reserved_msat),
+            PolicyDecision::Rejected { reason } => {
+                panic!("expected Approved, got Rejected: {reason}")
+            }
+        };
     assert_eq!(reserved_msat, 50_050_000);
 
     let binding = compute_request_binding_hash(
@@ -299,7 +305,6 @@ async fn test_7_live_tonic_grpc_server_anti_replay_and_velocity_smurfing() {
     server_handle.abort();
 }
 
-
 #[test]
 fn test_8_hierarchical_macaroon_attenuation_privilege_escalation_and_network_guard() {
     use ldk_spendguard::{
@@ -311,7 +316,8 @@ fn test_8_hierarchical_macaroon_attenuation_privilege_escalation_and_network_gua
     let now = chrono::Utc::now().timestamp();
     let node_a = "02aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa".to_string();
     let node_b = "02bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb".to_string();
-    let node_evil = "02cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc".to_string();
+    let node_evil =
+        "02cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc".to_string();
     let invoice = "lnbc50u1p0examplemainnetinvoice";
     let binding = compute_request_binding_hash("idem-att-1", &node_a, 25_000, invoice);
 
@@ -323,7 +329,11 @@ fn test_8_hierarchical_macaroon_attenuation_privilege_escalation_and_network_gua
     ));
     validate_invoice_network("lntb10u1ptestnet", LightningNetwork::Testnet).unwrap();
     validate_invoice_network("lnbcrt10u1pregtest", LightningNetwork::Regtest).unwrap();
-    validate_invoice_network("lno1qgsqvgnwgcg35z6ee2h3yczraddm72xrfua9uve2rlrm9deu7xyfzrcgq", LightningNetwork::Mainnet).unwrap();
+    validate_invoice_network(
+        "lno1qgsqvgnwgcg35z6ee2h3yczraddm72xrfua9uve2rlrm9deu7xyfzrcgq",
+        LightningNetwork::Mainnet,
+    )
+    .unwrap();
 
     // 2. Mint root caveat (100_000 msat, 2000 ppm, allows [node_a, node_b], expires now+600)
     let root_caveat = SpendCaveat {

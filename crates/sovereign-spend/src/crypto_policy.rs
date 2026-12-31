@@ -17,7 +17,9 @@ pub enum CryptoPolicyError {
     InvalidKey(String),
     #[error("invalid signature encoding: {0}")]
     InvalidSignature(String),
-    #[error("Ed25519 policy signature verification failed — policy.toml may have been tampered with")]
+    #[error(
+        "Ed25519 policy signature verification failed — policy.toml may have been tampered with"
+    )]
     VerificationFailed,
 }
 
@@ -53,7 +55,10 @@ pub fn write_keypair_files<P: AsRef<Path>, Q: AsRef<Path>>(
     let mut secret = options.open(secret_path)?;
     writeln!(secret, "{}", kp.secret_key_b64)?;
     secret.sync_all()?;
-    let mut public = std::fs::OpenOptions::new().write(true).create_new(true).open(public_path)?;
+    let mut public = std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(public_path)?;
     writeln!(public, "{}", kp.public_key_b64)?;
     Ok(kp)
 }
@@ -103,9 +108,9 @@ pub fn verify_policy_bytes(
     let sig_bytes = STANDARD
         .decode(signature_b64.trim())
         .map_err(|e| CryptoPolicyError::InvalidSignature(e.to_string()))?;
-    let sig_arr: [u8; 64] = sig_bytes
-        .try_into()
-        .map_err(|_| CryptoPolicyError::InvalidSignature("expected 64-byte Ed25519 signature".into()))?;
+    let sig_arr: [u8; 64] = sig_bytes.try_into().map_err(|_| {
+        CryptoPolicyError::InvalidSignature("expected 64-byte Ed25519 signature".into())
+    })?;
     let signature = Signature::from_bytes(&sig_arr);
 
     let msg = policy_signing_message(policy_bytes);

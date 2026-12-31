@@ -392,7 +392,9 @@ pub fn sanitize_untrusted_text(input: &str) -> SanitizeReport {
         findings.push(SanitizeFinding {
             pass: 1,
             kind: FindingKind::ZeroWidthUnicode,
-            detail: format!("stripped {removed_zw} stealth zero-width/variation-selector codepoints"),
+            detail: format!(
+                "stripped {removed_zw} stealth zero-width/variation-selector codepoints"
+            ),
         });
     }
 
@@ -413,7 +415,9 @@ pub fn sanitize_untrusted_text(input: &str) -> SanitizeReport {
         findings.push(SanitizeFinding {
             pass: 1,
             kind: FindingKind::HomoglyphObfuscation,
-            detail: format!("normalized {homoglyph_count} confusable homoglyph codepoints to ASCII"),
+            detail: format!(
+                "normalized {homoglyph_count} confusable homoglyph codepoints to ASCII"
+            ),
         });
     }
 

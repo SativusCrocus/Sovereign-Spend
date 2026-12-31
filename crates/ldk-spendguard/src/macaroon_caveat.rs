@@ -331,8 +331,9 @@ impl Interceptor for SpendGuardInterceptor {
             .transpose()?;
 
         let now = Utc::now().timestamp();
-        let caveat = verify_macaroon_caveat(&self.root_key, &token, now, expected_binding.as_deref())
-            .map_err(|e| Status::permission_denied(format!("spend caveat rejected: {e}")))?;
+        let caveat =
+            verify_macaroon_caveat(&self.root_key, &token, now, expected_binding.as_deref())
+                .map_err(|e| Status::permission_denied(format!("spend caveat rejected: {e}")))?;
 
         // If payment parameters are supplied in gRPC metadata, enforce bounds immediately in the interceptor.
         if let Some(amount_val) = req.metadata().get(AMOUNT_MSAT_METADATA_KEY) {
@@ -390,7 +391,6 @@ impl Interceptor for SpendGuardInterceptor {
         Ok(req)
     }
 }
-
 
 /// Lightning network binding for BOLT11 / BOLT12 invoice prefix validation.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -496,7 +496,8 @@ pub fn attenuate_macaroon_caveat(
     let restriction_bytes = serde_json::to_vec(&restriction)
         .map_err(|e| CaveatError::InvalidEncoding(e.to_string()))?;
 
-    let mut step_payload = Vec::with_capacity(b"ldk-spendguard:attenuate:v1:".len() + restriction_bytes.len());
+    let mut step_payload =
+        Vec::with_capacity(b"ldk-spendguard:attenuate:v1:".len() + restriction_bytes.len());
     step_payload.extend_from_slice(b"ldk-spendguard:attenuate:v1:");
     step_payload.extend_from_slice(&restriction_bytes);
     let next_sig = hmac_chain_step(&prev_sig, &step_payload);
@@ -504,7 +505,8 @@ pub fn attenuate_macaroon_caveat(
     env.attenuations.push(restriction);
     env.signature_hex = hex::encode(next_sig);
 
-    let encoded = serde_json::to_vec(&env).map_err(|e| CaveatError::InvalidEncoding(e.to_string()))?;
+    let encoded =
+        serde_json::to_vec(&env).map_err(|e| CaveatError::InvalidEncoding(e.to_string()))?;
     Ok(URL_SAFE_NO_PAD.encode(encoded))
 }
 
@@ -523,7 +525,12 @@ pub fn verify_attenuated_macaroon_caveat(
     // Fast path: root-only MacaroonEnvelope
     if let Ok(root_only) = serde_json::from_slice::<MacaroonEnvelope>(&raw) {
         let _ = root_only;
-        return verify_macaroon_caveat(root_secret, token, now_unix, Some(expected_request_binding));
+        return verify_macaroon_caveat(
+            root_secret,
+            token,
+            now_unix,
+            Some(expected_request_binding),
+        );
     }
 
     let env: AttenuatedMacaroonEnvelope =

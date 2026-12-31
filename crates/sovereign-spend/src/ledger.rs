@@ -9,8 +9,7 @@ use sha2::{Digest, Sha256};
 use thiserror::Error;
 use uuid::Uuid;
 
-pub const GENESIS_HASH: &str =
-    "0000000000000000000000000000000000000000000000000000000000000000";
+pub const GENESIS_HASH: &str = "0000000000000000000000000000000000000000000000000000000000000000";
 
 #[derive(Debug, Error)]
 pub enum PolicyViolation {
@@ -42,7 +41,9 @@ pub enum PolicyViolation {
         expected: String,
         actual: String,
     },
-    #[error("reservation table mismatch against hash-chained ledger for '{reservation_id}': {detail}")]
+    #[error(
+        "reservation table mismatch against hash-chained ledger for '{reservation_id}': {detail}"
+    )]
     TamperedReservation {
         reservation_id: String,
         detail: String,
@@ -440,8 +441,8 @@ impl SpendLedger {
             )
             .optional()?;
 
-        let (agent_id, reserved_i64, current_status) = row
-            .ok_or_else(|| PolicyViolation::ReservationNotFound(reservation_id.0.clone()))?;
+        let (agent_id, reserved_i64, current_status) =
+            row.ok_or_else(|| PolicyViolation::ReservationNotFound(reservation_id.0.clone()))?;
         let reserved_micro_usd = reserved_i64.max(0) as u64;
 
         if current_status != "RESERVED" {
@@ -595,7 +596,13 @@ impl SpendLedger {
                 return Err(PolicyViolation::ReservationNotFound(id.to_string()));
             }
             Self::append_chain_row_tx(
-                &tx, id, "MCP_HOLD", agent_id, 0, "PENDING_APPROVAL", &ts,
+                &tx,
+                id,
+                "MCP_HOLD",
+                agent_id,
+                0,
+                "PENDING_APPROVAL",
+                &ts,
                 &canonical_json_string(&serde_json::json!({"approval_id":approval_id})),
             )?;
         }
@@ -1022,7 +1029,6 @@ impl SpendLedger {
         Ok(xml)
     }
 
-
     /// Persists or clears the global emergency kill-switch across daemon restarts.
     pub fn set_global_freeze(&self, frozen: bool, reason: &str) -> Result<(), PolicyViolation> {
         let mut conn = self.conn.lock().expect("ledger mutex poisoned");
@@ -1137,14 +1143,7 @@ impl SpendLedger {
                 params![now, meta, res_id],
             )?;
             Self::append_chain_row_tx(
-                &tx,
-                &res_id,
-                "RELEASED",
-                &agent_id,
-                0,
-                "RELEASED",
-                &now,
-                &meta,
+                &tx, &res_id, "RELEASED", &agent_id, 0, "RELEASED", &now, &meta,
             )?;
             count += 1;
         }

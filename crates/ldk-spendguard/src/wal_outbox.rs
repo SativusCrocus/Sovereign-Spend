@@ -23,7 +23,9 @@ pub enum WalError {
         requested_msat: u64,
         cap_msat: u64,
     },
-    #[error("velocity limit exceeded: {count_last_hour} payments in last 60m >= max {max_per_hour}")]
+    #[error(
+        "velocity limit exceeded: {count_last_hour} payments in last 60m >= max {max_per_hour}"
+    )]
     VelocityExceeded {
         count_last_hour: u64,
         max_per_hour: u64,
@@ -188,11 +190,7 @@ impl WalOutbox {
 
     /// Atomically marks a `caveat_id` as consumed inside `BEGIN IMMEDIATE`, guaranteeing
     /// strict single-use anti-replay across process restarts.
-    pub fn consume_caveat_id(
-        &self,
-        caveat_id: &str,
-        expires_at_unix: i64,
-    ) -> Result<(), WalError> {
+    pub fn consume_caveat_id(&self, caveat_id: &str, expires_at_unix: i64) -> Result<(), WalError> {
         let mut conn = self.conn.lock().expect("wal outbox mutex poisoned");
         let tx = conn.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
         let now = Utc::now().timestamp();
@@ -348,8 +346,8 @@ impl WalOutbox {
     pub fn mark_paying(&self, payment_id: &str) -> Result<OutboxEntry, WalError> {
         let mut conn = self.conn.lock().expect("wal outbox mutex poisoned");
         let tx = conn.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
-        let mut entry = Self::get_by_id_tx(&tx, payment_id)?
-            .ok_or_else(|| WalError::PaymentNotFound {
+        let mut entry =
+            Self::get_by_id_tx(&tx, payment_id)?.ok_or_else(|| WalError::PaymentNotFound {
                 payment_id: payment_id.to_string(),
             })?;
 
@@ -381,8 +379,8 @@ impl WalOutbox {
     ) -> Result<OutboxEntry, WalError> {
         let mut conn = self.conn.lock().expect("wal outbox mutex poisoned");
         let tx = conn.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
-        let mut entry = Self::get_by_id_tx(&tx, payment_id)?
-            .ok_or_else(|| WalError::PaymentNotFound {
+        let mut entry =
+            Self::get_by_id_tx(&tx, payment_id)?.ok_or_else(|| WalError::PaymentNotFound {
                 payment_id: payment_id.to_string(),
             })?;
 
@@ -421,8 +419,8 @@ impl WalOutbox {
     ) -> Result<OutboxEntry, WalError> {
         let mut conn = self.conn.lock().expect("wal outbox mutex poisoned");
         let tx = conn.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
-        let mut entry = Self::get_by_id_tx(&tx, payment_id)?
-            .ok_or_else(|| WalError::PaymentNotFound {
+        let mut entry =
+            Self::get_by_id_tx(&tx, payment_id)?.ok_or_else(|| WalError::PaymentNotFound {
                 payment_id: payment_id.to_string(),
             })?;
 

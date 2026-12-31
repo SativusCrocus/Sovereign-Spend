@@ -159,10 +159,12 @@ impl SpendingPolicyHook for SqliteWalPolicyHook {
             self.config.total_budget_cap_msat,
         ) {
             Ok(e) => e,
-            Err(WalError::BudgetExceeded { .. }) | Err(WalError::DuplicateInFlightOrSettled { .. }) => {
+            Err(WalError::BudgetExceeded { .. })
+            | Err(WalError::DuplicateInFlightOrSettled { .. }) => {
                 return Ok(PolicyDecision::Rejected {
-                    reason: "WAL budget cap exceeded or duplicate in-flight/settled idempotency key"
-                        .to_string(),
+                    reason:
+                        "WAL budget cap exceeded or duplicate in-flight/settled idempotency key"
+                            .to_string(),
                 });
             }
             Err(other) => return Err(PolicyHookError::Wal(other)),

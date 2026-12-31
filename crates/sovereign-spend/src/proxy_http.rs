@@ -24,7 +24,9 @@ use uuid::Uuid;
 use crate::audit_proof::{compute_merkle_root, generate_inclusion_proof};
 use crate::crypto_policy::constant_time_str_eq;
 use crate::egress_dlp::{scan_and_redact_json, EgressDlpMode};
-use crate::ledger::{canonical_json_string, PolicyViolation, ReservationId, SpendLedger, GENESIS_HASH};
+use crate::ledger::{
+    canonical_json_string, PolicyViolation, ReservationId, SpendLedger, GENESIS_HASH,
+};
 use crate::metrics::{emit_security_webhook, TelemetryMetrics};
 use crate::policy::{ExecutionBoundaryPolicy, LoopAction};
 use crate::resilience::{AgentRateLimiter, UpstreamCircuitBreaker};
@@ -137,10 +139,7 @@ impl ProxyState {
     }
 
     pub fn current_policy(&self) -> Arc<ExecutionBoundaryPolicy> {
-        self.policy
-            .read()
-            .expect("policy rwlock poisoned")
-            .clone()
+        self.policy.read().expect("policy rwlock poisoned").clone()
     }
 }
 
@@ -168,7 +167,8 @@ fn estimate_reservation_micro_usd(
     model: &str,
 ) -> u64 {
     // A client's estimate may increase the reservation, never reduce it.
-    let floor = headers.get("x-max-cost-usd")
+    let floor = headers
+        .get("x-max-cost-usd")
         .and_then(|v| v.to_str().ok())
         .and_then(|v| v.parse::<f64>().ok())
         .map(ExecutionBoundaryPolicy::usd_to_micro_usd)
@@ -184,7 +184,8 @@ fn estimate_reservation_micro_usd(
     let est_prompt_tokens = (body_bytes / 4).max(16);
     policy
         .compute_token_cost_micro_usd(model, est_prompt_tokens, max_out_tokens)
-        .max(floor).max(1)
+        .max(floor)
+        .max(1)
 }
 
 fn extract_usage(provider: ProviderKind, payload: &Value) -> (u64, u64) {
@@ -283,7 +284,14 @@ async fn handle_anthropic_messages(
     headers: HeaderMap,
     Json(body): Json<Value>,
 ) -> Response {
-    proxy_llm_request(state, headers, body, ProviderKind::Anthropic, "/v1/messages").await
+    proxy_llm_request(
+        state,
+        headers,
+        body,
+        ProviderKind::Anthropic,
+        "/v1/messages",
+    )
+    .await
 }
 
 async fn proxy_llm_request(
@@ -603,7 +611,11 @@ async fn proxy_llm_request(
     ) {
         Ok(id) => id,
         Err(PolicyViolation::DuplicateRequest) => {
-            return (StatusCode::CONFLICT, Json(json!({"error":{"code":"DUPLICATE_REQUEST"}}))).into_response();
+            return (
+                StatusCode::CONFLICT,
+                Json(json!({"error":{"code":"DUPLICATE_REQUEST"}})),
+            )
+                .into_response();
         }
         Err(PolicyViolation::BudgetExceeded {
             window,
@@ -705,10 +717,9 @@ async fn proxy_llm_request(
                         .fetch_add(1, Ordering::Relaxed);
                 }
             }
-            let _ = state.ledger.release_reservation(
-                &reservation_id,
-                &format!("upstream_transport_error: {err}"),
-            );
+            let _ = state
+                .ledger
+                .release_reservation(&reservation_id, &format!("upstream_transport_error: {err}"));
             return (
                 StatusCode::BAD_GATEWAY,
                 Json(json!({
@@ -811,9 +822,7 @@ async fn proxy_llm_request(
                         }
                     }
                     Err(err) => {
-                        let _ = tx
-                            .send(Err(std::io::Error::other(err.to_string())))
-                            .await;
+                        let _ = tx.send(Err(std::io::Error::other(err.to_string()))).await;
                         break;
                     }
                 }
@@ -969,7 +978,11 @@ async fn proxy_llm_request(
 }
 
 fn check_admin_auth(state: &ProxyState, headers: &HeaderMap) -> Result<(), Response> {
-    let Some(expected) = state.admin_token.as_deref().filter(|v| !v.trim().is_empty()) else {
+    let Some(expected) = state
+        .admin_token
+        .as_deref()
+        .filter(|v| !v.trim().is_empty())
+    else {
         return Err(StatusCode::SERVICE_UNAVAILABLE.into_response());
     };
     let provided = headers
@@ -1223,9 +1236,17 @@ async fn emergency_freeze_handler(
                 "CRITICAL",
                 json!({ "reason": reason }),
             );
-            (StatusCode::OK, Json(json!({ "emergency_frozen": true, "reason": reason }))).into_response()
+            (
+                StatusCode::OK,
+                Json(json!({ "emergency_frozen": true, "reason": reason })),
+            )
+                .into_response()
         }
-        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({ "error": e.to_string() }))).into_response(),
+        Err(e) => (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(json!({ "error": e.to_string() })),
+        )
+            .into_response(),
     }
 }
 
@@ -1238,7 +1259,11 @@ async fn emergency_unfreeze_handler(
     }
     match state.ledger.set_global_freeze(false, "cleared") {
         Ok(()) => (StatusCode::OK, Json(json!({ "emergency_frozen": false }))).into_response(),
-        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({ "error": e.to_string() }))).into_response(),
+        Err(e) => (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(json!({ "error": e.to_string() })),
+        )
+            .into_response(),
     }
 }
 
@@ -1260,7 +1285,11 @@ async fn emergency_agent_freeze_handler(
             Json(json!({ "agent_id": agent_id, "frozen": true, "reason": reason })),
         )
             .into_response(),
-        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({ "error": e.to_string() }))).into_response(),
+        Err(e) => (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(json!({ "error": e.to_string() })),
+        )
+            .into_response(),
     }
 }
 
@@ -1278,7 +1307,11 @@ async fn emergency_agent_unfreeze_handler(
             Json(json!({ "agent_id": agent_id, "frozen": false })),
         )
             .into_response(),
-        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({ "error": e.to_string() }))).into_response(),
+        Err(e) => (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(json!({ "error": e.to_string() })),
+        )
+            .into_response(),
     }
 }
 
@@ -1310,7 +1343,11 @@ async fn ledger_checkpoint_handler(
             )
                 .into_response()
         }
-        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({ "error": e.to_string() }))).into_response(),
+        Err(e) => (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(json!({ "error": e.to_string() })),
+        )
+            .into_response(),
     }
 }
 
@@ -1328,9 +1365,17 @@ async fn ledger_reap_handler(
                 .metrics
                 .stale_reservations_reaped_total
                 .fetch_add(reaped, Ordering::Relaxed);
-            (StatusCode::OK, Json(json!({ "reaped": reaped, "ttl_secs": ttl }))).into_response()
+            (
+                StatusCode::OK,
+                Json(json!({ "reaped": reaped, "ttl_secs": ttl })),
+            )
+                .into_response()
         }
-        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({ "error": e.to_string() }))).into_response(),
+        Err(e) => (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(json!({ "error": e.to_string() })),
+        )
+            .into_response(),
     }
 }
 
@@ -1343,7 +1388,9 @@ async fn require_admin(
         return response;
     }
     let mut response = next.run(request).await;
-    response.headers_mut().insert("cache-control", HeaderValue::from_static("no-store"));
+    response
+        .headers_mut()
+        .insert("cache-control", HeaderValue::from_static("no-store"));
     response
 }
 
@@ -1372,7 +1419,10 @@ pub fn build_admin_router(state: ProxyState) -> Router {
             "/emergency/agents/:agent_id/unfreeze",
             post(emergency_agent_unfreeze_handler),
         )
-        .route_layer(axum::middleware::from_fn_with_state(state.clone(), require_admin))
+        .route_layer(axum::middleware::from_fn_with_state(
+            state.clone(),
+            require_admin,
+        ))
         .with_state(state)
 }
 
@@ -1382,7 +1432,9 @@ async fn shutdown_signal() {
     };
     #[cfg(unix)]
     let terminate = async {
-        if let Ok(mut sig) = tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate()) {
+        if let Ok(mut sig) =
+            tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())
+        {
             sig.recv().await;
         }
     };
@@ -1417,7 +1469,11 @@ pub async fn run_proxy_servers_with_state(
                         .metrics
                         .stale_reservations_reaped_total
                         .fetch_add(reaped, Ordering::Relaxed);
-                    warn!(reaped, ttl_secs = ttl, "reaped abandoned RESERVED budget holds");
+                    warn!(
+                        reaped,
+                        ttl_secs = ttl,
+                        "reaped abandoned RESERVED budget holds"
+                    );
                 }
             }
         }

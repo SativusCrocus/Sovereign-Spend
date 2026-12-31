@@ -92,4 +92,3 @@ function runMultiPassSanitizer(raw) {
     findings,
   };
 }
-

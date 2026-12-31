@@ -9,7 +9,14 @@ from playwright.sync_api import sync_playwright
 
 out = Path("captures")
 out.mkdir(exist_ok=True)
-server = ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory="web"))
+class StaticSite(SimpleHTTPRequestHandler):
+    def end_headers(self):
+        for item in json.loads(Path("vercel.json").read_text())["headers"][0]["headers"]:
+            self.send_header(item["key"], item["value"])
+        super().end_headers()
+
+
+server = ThreadingHTTPServer(("127.0.0.1", 0), partial(StaticSite, directory="public"))
 Thread(target=server.serve_forever, daemon=True).start()
 url = f"http://127.0.0.1:{server.server_port}"
 with sync_playwright() as pw:
@@ -31,6 +38,12 @@ with sync_playwright() as pw:
         actual = page.locator(selector).first.inner_text()
         assert actual == expected, (selector, actual, expected)
 
+    for video, duration in [("launch", 52), ("walkthrough", 56)]:
+        click(f'[data-video="{video}"]')
+        page.wait_for_function("document.querySelector('video').currentTime > 0")
+        assert abs(page.locator("video").evaluate("el => el.duration") - duration) < 0.1
+        page.keyboard.press("Escape")
+        page.wait_for_selector("video", state="detached")
     capture("home", "#run")
     check("#yes", "5")
     check("#no", "5")
@@ -66,6 +79,7 @@ with sync_playwright() as pw:
         click("#save")
     data = download.value.path().read_bytes()
     assert tomllib.loads(data.decode())["daily_cap_usd"] == 14
+    assert data == Path("scripts/sample.toml").read_bytes()
     (out / "sample.toml").write_bytes(data)
     page.fill("#day", "1")
     assert page.is_disabled("#save")

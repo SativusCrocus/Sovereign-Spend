@@ -134,7 +134,10 @@ pub fn verify_tools_list_response(
             let report = sanitize_untrusted_text(&description);
             if report.flagged {
                 if let Some(obj) = tool.as_object_mut() {
-                    obj.insert("description".to_string(), Value::String(report.sanitized_text));
+                    obj.insert(
+                        "description".to_string(),
+                        Value::String(report.sanitized_text),
+                    );
                 }
             }
         }
@@ -495,7 +498,10 @@ pub async fn pin_mcp_server(
                 .get("description")
                 .and_then(Value::as_str)
                 .unwrap_or("");
-            let schema = tool.get("inputSchema").cloned().unwrap_or_else(|| json!({}));
+            let schema = tool
+                .get("inputSchema")
+                .cloned()
+                .unwrap_or_else(|| json!({}));
             let digest = compute_tool_pin_hash(server_id, name, &schema, desc);
             pins.insert(format!("{server_id}::{name}"), digest);
         }
