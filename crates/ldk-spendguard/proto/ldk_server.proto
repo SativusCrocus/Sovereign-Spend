@@ -1,0 +1,88 @@
+syntax = "proto3";
+
+package ldk_server.v1;
+
+// Spend caveat metadata bound to a short-lived macaroon token (lightningdevkit/ldk-server#335).
+message SpendCaveat {
+  string caveat_id = 1;
+  string request_binding_hash = 2;
+  uint64 reserved_budget_msat = 3;
+  uint64 max_routing_fee_ppm = 4;
+  uint32 max_cltv_expiry_delta = 5;
+  repeated string allowed_node_pubkeys = 6;
+  int64 issued_at_unix = 7;
+  int64 expires_at_unix = 8;
+}
+
+message PayBolt11Request {
+  string idempotency_key = 1;
+  string bolt11_invoice = 2;
+  uint64 amount_msat = 3;
+  uint64 max_routing_fee_ppm = 4;
+  uint32 max_cltv_expiry_delta = 5;
+  string destination_pubkey = 6;
+}
+
+message PayBolt11Response {
+  string payment_id = 1;
+  string status = 2;
+  uint64 fee_paid_msat = 3;
+}
+
+message PayBolt12Request {
+  string idempotency_key = 1;
+  string offer = 2;
+  uint64 amount_msat = 3;
+  uint64 max_routing_fee_ppm = 4;
+  uint32 max_cltv_expiry_delta = 5;
+  string destination_pubkey = 6;
+  string payer_note = 7;
+}
+
+message PayBolt12Response {
+  string payment_id = 1;
+  string status = 2;
+  uint64 fee_paid_msat = 3;
+  bytes payer_proof = 4;
+}
+
+message Bolt12CreatePayerProofRequest {
+  string payment_id = 1;
+}
+
+message Bolt12CreatePayerProofResponse {
+  string payment_id = 1;
+  bytes payer_proof = 2;
+  string sha256_digest = 3;
+}
+
+message SubscribeEventsRequest {
+  uint64 from_sequence = 1;
+}
+
+enum PaymentEventKind {
+  PAYMENT_EVENT_KIND_UNSPECIFIED = 0;
+  PAYMENT_EVENT_KIND_SETTLED = 1;
+  PAYMENT_EVENT_KIND_FAILED = 2;
+  PAYMENT_EVENT_KIND_PAYER_PROOF_READY = 3;
+}
+
+// Event envelope for SubscribeEvents reconciliation (lightningdevkit/ldk-server#245).
+message PaymentEvent {
+  uint64 sequence = 1;
+  string payment_id = 2;
+  string idempotency_key = 3;
+  PaymentEventKind kind = 4;
+  uint64 settled_msat = 5;
+  uint64 fee_paid_msat = 6;
+  string failure_reason = 7;
+  bytes payer_proof = 8;
+  int64 timestamp_unix = 9;
+}
+
+service LdkSpendGuardService {
+  rpc PayBolt11(PayBolt11Request) returns (PayBolt11Response);
+  rpc PayBolt12(PayBolt12Request) returns (PayBolt12Response);
+  rpc Bolt12CreatePayerProof(Bolt12CreatePayerProofRequest) returns (Bolt12CreatePayerProofResponse);
+  rpc SubscribeEvents(SubscribeEventsRequest) returns (stream PaymentEvent);
+}

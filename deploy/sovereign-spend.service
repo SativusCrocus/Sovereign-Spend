@@ -1,0 +1,36 @@
+[Unit]
+Description=Sovereign Spend Zero-Custody Execution-Boundary Firewall
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+StateDirectory=sovereign-spend
+StateDirectoryMode=0700
+ConfigurationDirectory=sovereign-spend
+EnvironmentFile=/etc/sovereign-spend/env
+ExecStart=/usr/local/bin/sovereign-spend proxy \
+  --config /etc/sovereign-spend/policy.toml \
+  --policy-pubkey /etc/sovereign-spend/policy.pub \
+  --db /var/lib/sovereign-spend/ledger.db \
+  --listen 127.0.0.1:8787 \
+  --admin-listen 127.0.0.1:8788
+Restart=on-failure
+RestartSec=3s
+
+# Hardened Linux sandbox
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictRealtime=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+
+[Install]
+WantedBy=multi-user.target

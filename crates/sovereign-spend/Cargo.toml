@@ -1,0 +1,35 @@
+[package]
+name = "sovereign-spend"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+repository.workspace = true
+license = "Apache-2.0"
+description = "Zero-custody execution-boundary spend firewall, Ed25519-signed policy engine, MCP SHA-256 pinning guard, prompt-injection sanitizer, and hash-chained attribution proxy."
+
+[dependencies]
+tokio.workspace = true
+axum.workspace = true
+reqwest.workspace = true
+rusqlite.workspace = true
+sha2.workspace = true
+hex.workspace = true
+base64.workspace = true
+ed25519-dalek.workspace = true
+rand.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true
+clap.workspace = true
+chrono.workspace = true
+uuid.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+thiserror.workspace = true
+anyhow.workspace = true
+bytes.workspace = true
+futures-util.workspace = true
+tokio-stream.workspace = true
+
+[dev-dependencies]
+tempfile = "3"

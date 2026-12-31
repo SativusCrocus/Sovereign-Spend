@@ -1,0 +1,33 @@
+[package]
+name = "ldk-spendguard"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+repository.workspace = true
+license = "Apache-2.0"
+description = "Strictly decoupled, 100% Apache-2.0 non-custodial satoshi & routing-fee spend caveats (ldk-server#335), durable SQLite WAL event reconciliation (#245), and OI-Kit/ACP SpendingPolicyHook."
+
+[dependencies]
+tokio.workspace = true
+rusqlite.workspace = true
+sha2.workspace = true
+hmac.workspace = true
+hex.workspace = true
+base64.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+uuid.workspace = true
+tracing.workspace = true
+thiserror.workspace = true
+async-trait.workspace = true
+tonic.workspace = true
+prost.workspace = true
+tokio-stream.workspace = true
+
+[build-dependencies]
+tonic-build.workspace = true
+protox.workspace = true
+
+[dev-dependencies]
+tempfile = "3"
