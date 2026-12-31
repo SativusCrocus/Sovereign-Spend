@@ -122,3 +122,11 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory public
 The Vercel build publishes only the files listed in [build.mjs](scripts/build.mjs). The [CI workflow](.github/workflows/ci.yml) checks Rust, a signed local proxy, Chrome layouts, media playback, exports and unsafe input. A push whose message includes `[record]` also captures the browser tour.
 
 [Apache License 2.0](LICENSE) · [Inter font licence](web/assets/OFL.txt)
+
+## Verify a signed rate card offline
+
+The [Node 24 adapter](web/check-v1.mjs) shares an [input contract](web/protocol.json) with the other runtime. Use `node web/check-v1.mjs trust.json < signed.json` or import `verifyRate`. Run `node --test verify-protocol.mjs` for a complete example with ephemeral keys.
+
+Keep the PEM public key, exact provider, model and minimum sequence in trusted configuration. Supply a separate document containing `card` and `signature`. Issue times and expiry are Unix seconds. Use positive integer micro-USD per million uncached tokens, at most 24 hours of validity and an increasing revision. Pin and advance the minimum revision outside this stateless verifier. The host must check issuer authority and recheck expiry before use.
+
+The output maps two fields for operator review. Existing cache rates, signed policy requirements and spending controls stay in force. This helper does not update either Rust process, attest provider prices, start a hosted feed or authorise Lightning payments.

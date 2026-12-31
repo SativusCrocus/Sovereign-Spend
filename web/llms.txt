@@ -19,3 +19,8 @@ Build from a reviewed checkout with `cargo build --locked --release --workspace`
 - [Proxy tests](https://github.com/SativusCrocus/Sovereign-Spend/blob/main/crates/sovereign-spend/tests/integration_tests.rs) exercise budgets, approvals and ledger integrity.
 - [Lightning tests](https://github.com/SativusCrocus/Sovereign-Spend/blob/main/crates/ldk-spendguard/tests/integration_tests.rs) cover the separate library.
 - [Continuous integration](https://github.com/SativusCrocus/Sovereign-Spend/actions/workflows/ci.yml) shows recorded checks. No independent audit or live payment validation is claimed.
+
+## Offline signed rate cards
+
+- /protocol.json describes the separate Node.js adapter and digest.
+- /check-v1.mjs verifies an operator-issued card using a pinned Ed25519 public key. There is no active price feed, billing service or automatic policy change.

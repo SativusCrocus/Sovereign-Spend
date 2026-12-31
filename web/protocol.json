@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "product": "Sovereign-Spend",
+  "tool": "verifyRate",
+  "runtime": "Node.js 24",
+  "module": "/check-v1.mjs",
+  "sha256": "30a8c3e1fa3da130b8be769d2703ca1870c9659c76a7dc21a195b7c91ef062df",
+  "fee": 0,
+  "network": false,
+  "cli": "node check-v1.mjs trust.json < signed.json",
+  "card": [
+    "agent-rates.usd.v1",
+    "provider",
+    "model",
+    "sequence",
+    "issuedUnix",
+    "expiresUnix",
+    "inputMicroUsdPerMillion",
+    "outputMicroUsdPerMillion"
+  ],
+  "trust": [
+    "publicKey",
+    "provider",
+    "model",
+    "minSequence"
+  ],
+  "signature": "Ed25519, padded standard base64 over UTF-8 JSON.stringify(card)",
+  "policyChanged": false
+}
