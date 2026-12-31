@@ -19,3 +19,8 @@ node_modules/
 deploy/env
 web/LAUNCH_PLAYBOOK.md
 grants/
+/public/
+
+/captures/
+/raw/
+/tour.webm
