@@ -38,6 +38,26 @@ with sync_playwright() as pw:
         actual = page.locator(selector).first.inner_text()
         assert actual == expected, (selector, actual, expected)
 
+    metadata = page.request.get(url + "/.well-known/agent.json")
+    assert metadata.ok and "application/json" in metadata.headers["content-type"]
+    card = metadata.json()
+    assert card["discoveryOnly"] and not card["supportedInterfaces"]
+    assert card["version"] == tomllib.loads(Path("Cargo.toml").read_text())["workspace"]["package"]["version"]
+    guide = page.request.get(url + "/llms.txt")
+    assert guide.ok and "text/plain" in guide.headers["content-type"]
+    assert {s["id"] for s in card["skills"]} == {"sovereign-spend", "mcp-wrap", "ldk-spendguard"}
+    page.context.grant_permissions(["clipboard-read", "clipboard-write"], origin=url)
+    click('footer a[href="#review"]')
+    click("#copy-review")
+    page.get_by_text("Summary and source links copied.", exact=True).wait_for()
+    summary = page.evaluate("navigator.clipboard.readText()")
+    for skill in card["skills"]:
+        assert skill["source"] in summary and skill["source"] in guide.text()
+        assert skill["source"].startswith(card["repository"] + "/blob/main/")
+        assert Path(skill["source"].split("/blob/main/")[1]).is_file()
+    assert card["securityPolicyUrl"] in summary and "remain outstanding" in summary
+    page.goto(url + "/#simulator")
+    page.wait_for_timeout(150)
     for video, duration in [("launch", 52), ("walkthrough", 56)]:
         click(f'[data-video="{video}"]')
         for _ in range(50):

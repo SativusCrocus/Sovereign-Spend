@@ -1,0 +1,21 @@
+# Sovereign Spend
+
+> Apache-2.0 Rust workspace for AI agent spending limits and Lightning integration. The public site is a simulator and documentation resource. It hosts no remote MCP or A2A service.
+
+## Local tools
+
+- [Agent discovery metadata](https://sovereign-spend.vercel.app/.well-known/agent.json) provides a local command template and source links.
+- [Setup and operations](https://github.com/SativusCrocus/Sovereign-Spend#private-setup) covers configuration, signing and administration.
+- [sovereign-spend CLI](https://github.com/SativusCrocus/Sovereign-Spend/blob/main/crates/sovereign-spend/src/main.rs) defines the policy, proxy, MCP and ledger commands.
+- [MCP wrapper](https://github.com/SativusCrocus/Sovereign-Spend/blob/main/crates/sovereign-spend/src/proxy_mcp.rs) checks tool manifests and estimated spending over stdio.
+- [ldk-spendguard](https://github.com/SativusCrocus/Sovereign-Spend/blob/main/crates/ldk-spendguard/src/lib.rs) exports Lightning spend caveats, policy hooks and a durable outbox as a separate Rust library.
+
+Build from a reviewed checkout with `cargo build --locked --release --workspace`. Inspect `target/release/sovereign-spend mcp-wrap --help` before configuring Claude Code, Goose or Codex. Configure a local stdio command only after reviewing the child server, pinning its tools and signing the policy. Keep credentials and the admin API private.
+
+## Grant and security review
+
+- [Reviewer summary](https://sovereign-spend.vercel.app/#review) links to the Rust source and describes the proposed work.
+- [Security boundaries](https://github.com/SativusCrocus/Sovereign-Spend/blob/main/SECURITY.md) explains trust assumptions, cost estimates and deployment requirements.
+- [Proxy tests](https://github.com/SativusCrocus/Sovereign-Spend/blob/main/crates/sovereign-spend/tests/integration_tests.rs) exercise budgets, approvals and ledger integrity.
+- [Lightning tests](https://github.com/SativusCrocus/Sovereign-Spend/blob/main/crates/ldk-spendguard/tests/integration_tests.rs) cover the separate library.
+- [Continuous integration](https://github.com/SativusCrocus/Sovereign-Spend/actions/workflows/ci.yml) shows recorded checks. No independent audit or live payment validation is claimed.

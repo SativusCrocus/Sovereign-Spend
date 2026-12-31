@@ -146,3 +146,16 @@ td:nth-child(2),th:nth-child(2){padding-left:12px}td:last-child{width:22px}.pill
 }
 @media(max-width:380px){.actions .icon{display:none}.counts span{gap:3px;font-size:11px}.counts div{padding-left:6px}.heading .line{gap:6px}h1{font-size:26px}.money strong{font-size:28px}.stack{width:52%}.money span{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+#review{margin-top:22px;scroll-margin-top:24px}
+#review .line,footer.wrap,.review-links{flex-wrap:wrap}
+.review-links{display:flex;gap:4px 24px}
+#review-status{color:var(--green);font-size:13px}
+#review-status:empty{display:none}
+#copy-review{white-space:normal;max-width:100%}
+footer.wrap{justify-content:flex-start;gap:12px 22px}
+footer.wrap span{margin-right:auto}
+@media(max-width:700px){
+  #review .line>button{width:100%;margin:6px 0}
+  footer.wrap span{width:100%}
+}

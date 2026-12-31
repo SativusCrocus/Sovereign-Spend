@@ -14,6 +14,8 @@
 
 [![Sovereign Spend simulator showing a ten-dollar budget, five reservations and five blocked requests](docs/simulator.png)](https://sovereign-spend.vercel.app/)
 
+[Agent discovery card](https://sovereign-spend.vercel.app/.well-known/agent.json) · [llms.txt](https://sovereign-spend.vercel.app/llms.txt) · [Copy the grant and security review summary](https://sovereign-spend.vercel.app/#review)
+
 ## Try a budget in one minute
 
 Ten agents request $2 each. With $10 available, five requests fit. Open **Blocked → Agent 06** to see the remaining balance. Raise the limit to $14 and two more requests fit. Export the filtered CSV or choose **Use in policy builder** to transfer the daily and per-call limits.

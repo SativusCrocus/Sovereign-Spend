@@ -233,7 +233,28 @@ routes.http.forEach((_,index)=>{
 all("[data-route]").forEach(b=>b.onclick=()=>{stage=0;route=b.dataset.route;flow();});
 $("pause").onclick=()=>{playing=!playing;flow();};
 setInterval(()=>{if(playing&&!$("architecture").hidden&&!document.hidden&&!$("modal").open){stage=(stage+1)%5;flow();}},4200);
+$("copy-review").onclick=async()=>{
+  const links=all(".review-links a").map(a=>a.textContent.replace(" ↗","")+" — "+a.href);
+  const summary=["Sovereign Spend · Grant and security audit summary",
+    ...all("#review-text p").map(p=>p.textContent),links.join("\n")].join("\n\n");
+  const fallback=$("review-fallback");
+  try{
+    await navigator.clipboard.writeText(summary);
+    fallback.hidden=true;
+    $("review-status").textContent="Summary and source links copied.";
+  }catch{
+    fallback.hidden=false;
+    fallback.value=summary;
+    fallback.focus();
+    fallback.select();
+    $("review-status").textContent="Clipboard access is unavailable. Copy the selected text below.";
+  }
+};
 function navigate(){
+  if(location.hash==="#review"){
+    $("review").scrollIntoView({block:"start"});
+    return;
+  }
   const page=all("main section").find(s=>"#"+s.id===location.hash)||$("simulator");
   all("main section").forEach(s=>s.hidden=s!==page);
   all("nav a").forEach(a=>{if(a.hash==="#"+page.id)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});

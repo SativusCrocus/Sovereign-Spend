@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sovereign Spend · AI agent budget simulator</title>
 <meta name="description" content="Simulate AI agent spending limits, inspect budget decisions and build policies for the self-hosted Sovereign Spend proxy.">
+<link rel="alternate" type="application/json" title="Agent discovery metadata" href="/.well-known/agent.json">
+<link rel="alternate" type="text/plain" title="Agent guide" href="/llms.txt">
 <link rel="icon" href="assets/mark.svg">
 <link rel="stylesheet" href="styles.css">
 <script src="sanitizer.js" defer></script>
@@ -105,7 +107,25 @@ http://127.0.0.1:9337</textarea></label>
 <article><h2><i data-i="layers"></i>Separate Lightning library</h2><p>ldk-spendguard supplies spend caveats and a durable payment outbox for separate integrations. The browser simulator and HTTP proxy do not send payments.</p><a class="link" href="https://github.com/SativusCrocus/Sovereign-Spend/tree/main/crates/ldk-spendguard">Explore the crate ↗</a></article></div>
 </section>
 <aside><div><h2>See Sovereign Spend in action</h2><p>Explore the product or follow a complete simulation.</p></div><button data-video="launch"><i data-i="play"></i>Launch film · 0:52</button><button data-video="walkthrough"><i data-i="play"></i>Walkthrough · 0:56</button></aside>
+<article id="review" aria-labelledby="review-title">
+<div class="line"><h2 id="review-title"><i data-i="shield"></i>Grant and security review</h2>
+<button id="copy-review"><i data-i="copy"></i>Copy Grant / Security Audit Summary</button></div>
+<p id="review-status" role="status"></p>
+<div id="review-text">
+<p>Sovereign Spend is an Apache-2.0 Rust workspace. The self-hosted CLI and MCP wrapper check spending limits and record decisions. The separate ldk-spendguard crate provides Lightning spend caveats and a durable payment outbox.</p>
+<p><strong>Proposed grant work</strong> covers upstream integration, crash recovery testing and a documented security model for ldk-spendguard.</p>
+<p><strong>Audit scope</strong> includes trusted agent identity, estimated versus actual costs, tool pinning and payment reconciliation. Independent security review and live Lightning validation remain outstanding.</p>
+</div>
+<div class="review-links">
+<a class="link" href="https://github.com/SativusCrocus/Sovereign-Spend/blob/main/crates/sovereign-spend/src/main.rs">CLI source ↗</a>
+<a class="link" href="https://github.com/SativusCrocus/Sovereign-Spend/blob/main/crates/sovereign-spend/src/proxy_mcp.rs">MCP wrapper ↗</a>
+<a class="link" href="https://github.com/SativusCrocus/Sovereign-Spend/blob/main/crates/ldk-spendguard/src/lib.rs">ldk-spendguard ↗</a>
+<a class="link" href="https://github.com/SativusCrocus/Sovereign-Spend/blob/main/SECURITY.md">Security guide ↗</a>
+<a class="link" href="https://github.com/SativusCrocus/Sovereign-Spend/actions/workflows/ci.yml">CI results ↗</a>
+</div>
+<textarea id="review-fallback" aria-label="Summary and source links" rows="8" readonly hidden></textarea>
+</article>
 </main>
-<footer class="wrap"><span>Sovereign Spend · Apache 2.0</span><a href="https://github.com/SativusCrocus/Sovereign-Spend">Documentation ↗</a></footer>
+<footer class="wrap"><span>Sovereign Spend · Apache 2.0</span><a href="#review">Grant and security review</a><a href="/.well-known/agent.json">Agent card</a><a href="/llms.txt">llms.txt</a><a href="https://github.com/SativusCrocus/Sovereign-Spend">Documentation ↗</a></footer>
 <dialog id="modal" aria-labelledby="modal-title"><div class="line"><h2 id="modal-title"></h2><button class="icon" aria-label="Close" id="close"><i data-i="x"></i></button></div><div id="body"></div></dialog>
 </body></html>

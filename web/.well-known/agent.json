@@ -1,0 +1,51 @@
+{
+  "name": "Sovereign Spend",
+  "version": "0.3.0",
+  "description": "Static discovery metadata for a self-hosted Rust spend-control CLI, a local MCP stdio wrapper and a separate Lightning library. The public site offers documentation and a simulator only.",
+  "url": "https://sovereign-spend.vercel.app/",
+  "documentationUrl": "https://sovereign-spend.vercel.app/llms.txt",
+  "repository": "https://github.com/SativusCrocus/Sovereign-Spend",
+  "license": "Apache-2.0",
+  "discoveryOnly": true,
+  "supportedInterfaces": [],
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false
+  },
+  "skills": [
+    {
+      "id": "sovereign-spend",
+      "name": "Local spend policy CLI",
+      "description": "Create and verify signed policies, operate a private HTTP proxy and check ledger entries.",
+      "tags": ["rust", "cli", "spending-limits"],
+      "source": "https://github.com/SativusCrocus/Sovereign-Spend/blob/main/crates/sovereign-spend/src/main.rs"
+    },
+    {
+      "id": "mcp-wrap",
+      "name": "Local MCP wrapper",
+      "description": "Wrap a trusted child server over stdio with manifest pinning and estimated cost checks.",
+      "tags": ["mcp", "stdio", "Claude Code", "Goose", "Codex"],
+      "source": "https://github.com/SativusCrocus/Sovereign-Spend/blob/main/crates/sovereign-spend/src/proxy_mcp.rs"
+    },
+    {
+      "id": "ldk-spendguard",
+      "name": "Lightning spend controls",
+      "description": "Rust library for spend caveats, policy hooks and SQLite outbox reconciliation.",
+      "tags": ["rust", "library", "lightning", "ldk"],
+      "source": "https://github.com/SativusCrocus/Sovereign-Spend/blob/main/crates/ldk-spendguard/src/lib.rs"
+    }
+  ],
+  "localSetup": {
+    "build": "cargo build --locked --release --workspace",
+    "workingDirectory": "Repository root",
+    "cli": "target/release/sovereign-spend",
+    "mcp": {
+      "transport": "stdio",
+      "command": "target/release/sovereign-spend",
+      "argsTemplate": ["mcp-wrap", "--config", "<signed-policy-path>", "--policy-pubkey", "<public-key-path>", "--db", "<private-ledger-path>", "--server-id", "<pinned-server-id>", "--", "<trusted-server-executable>"],
+      "requires": "Review the child process and tool pins, supply local paths and configure the client explicitly. Never send credentials to this site."
+    },
+    "libraryManifest": "crates/ldk-spendguard/Cargo.toml"
+  },
+  "securityPolicyUrl": "https://github.com/SativusCrocus/Sovereign-Spend/blob/main/SECURITY.md"
+}
