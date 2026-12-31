@@ -280,6 +280,13 @@ where
                     let idempotency_key = format!("mcp:{server_id}:{tool_name}:{}", Uuid::new_v4());
                     let agent_id = format!("mcp:{server_id}");
 
+                    if ledger.is_global_frozen()?.is_some() || ledger.is_agent_frozen(&agent_id)?.is_some() {
+                        let err = jsonrpc_error(req_id.unwrap_or(Value::Null), ERR_BUDGET_EXCEEDED,
+                            "EMERGENCY_FREEZE_ACTIVE", json!({}));
+                        client_writer.write_all(format!("{err}\n").as_bytes()).await?;
+                        client_writer.flush().await?;
+                        continue;
+                    }
                     let reservation_id = match ledger.reserve_budget_with_agent_cap(
                         &idempotency_key,
                         &agent_id,
@@ -313,7 +320,7 @@ where
                             &agent_id,
                             "MCP_TOOLS_CALL",
                             est_micro_usd,
-                            &msg,
+                            &json!({"tool": tool_name, "server": server_id}),
                         )?;
                         // The admin API reads this same ledger. Never forward the payload again.
                         let err_resp = jsonrpc_error(

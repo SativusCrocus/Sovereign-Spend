@@ -1034,6 +1034,10 @@ async fn enqueue_approval_handler(
     State(state): State<ProxyState>,
     Json(req): Json<EnqueueApprovalRequest>,
 ) -> impl IntoResponse {
+    // Only the runtime may attach a review to an existing reservation.
+    if req.reservation_id.is_some() {
+        return StatusCode::BAD_REQUEST.into_response();
+    }
     match state.ledger.enqueue_approval(
         req.reservation_id.as_deref(),
         &req.agent_id,

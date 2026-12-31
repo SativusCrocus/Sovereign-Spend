@@ -877,3 +877,22 @@ fn duplicate_keys_do_not_authorise_another_dispatch() {
     reserve().unwrap();
     assert!(matches!(reserve(), Err(PolicyViolation::DuplicateRequest)));
 }
+
+#[test]
+fn approval_is_final_and_denial_keeps_incurred_costs() {
+    let dir = tempdir().unwrap();
+    let ledger = SpendLedger::open(dir.path().join("reviews.db")).unwrap();
+    let id = ledger.reserve_budget("provider", "a", 10, 100, 100, 100).unwrap();
+    ledger.commit_settlement(&id, 25, 5, json!({})).unwrap();
+    assert_eq!(ledger.summary().unwrap().daily_spend_micro_usd, 25);
+    let item = ledger.list_approvals(true).unwrap().pop().unwrap();
+    ledger.decide_approval(&item.approval_id, false).unwrap().unwrap();
+    assert!(ledger.decide_approval(&item.approval_id, true).unwrap().is_none());
+    assert_eq!(ledger.summary().unwrap().daily_spend_micro_usd, 25);
+    let tool = ledger.reserve_budget("tool", "a", 15, 100, 100, 100).unwrap();
+    let hold = ledger.enqueue_approval(Some(&tool.0), "a", "MCP_TOOLS_CALL", 15, &json!({})).unwrap();
+    assert_eq!(ledger.reap_stale_reservations(0).unwrap(), 0);
+    assert_eq!(ledger.summary().unwrap().daily_spend_micro_usd, 40);
+    ledger.decide_approval(&hold.approval_id, true).unwrap().unwrap();
+    assert_eq!(ledger.summary().unwrap().daily_spend_micro_usd, 25);
+}

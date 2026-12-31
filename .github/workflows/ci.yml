@@ -14,7 +14,9 @@ jobs:
         with:
           persist-credentials: false
       - run: cargo test --locked --workspace
-      - run: cargo clippy --locked --workspace --all-targets
+      - name: Exercise policy signing and authenticated proxy startup
+        run: bash scripts/smoke.sh
+      - run: cargo clippy --locked --workspace --all-targets -- -D warnings
       - run: cargo build --release --locked --workspace
   browser:
     runs-on: ubuntu-latest
@@ -46,3 +48,16 @@ jobs:
           name: tour
           path: tour.webm
           retention-days: 2
+  format:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: cargo fmt --all
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: formatted
+          path: crates/**/*.rs
+          retention-days: 1

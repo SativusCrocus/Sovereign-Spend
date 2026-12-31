@@ -322,7 +322,7 @@ impl SpendLedger {
                 "SELECT COALESCE(SUM(
                     CASE
                         WHEN status = 'SETTLED' THEN COALESCE(settled_micro_usd, 0)
-                        WHEN status IN ('RESERVED', 'PENDING_APPROVAL') THEN reserved_micro_usd
+                        WHEN status IN ('RESERVED', 'PENDING_APPROVAL') THEN MAX(reserved_micro_usd, COALESCE(settled_micro_usd, 0))
                         ELSE 0
                     END
                 ), 0) FROM reservations WHERE agent_id = ?1 AND utc_day = ?2",
@@ -345,7 +345,7 @@ impl SpendLedger {
             "SELECT COALESCE(SUM(
                 CASE
                     WHEN status = 'SETTLED' THEN COALESCE(settled_micro_usd, 0)
-                    WHEN status IN ('RESERVED', 'PENDING_APPROVAL') THEN reserved_micro_usd
+                    WHEN status IN ('RESERVED', 'PENDING_APPROVAL') THEN MAX(reserved_micro_usd, COALESCE(settled_micro_usd, 0))
                     ELSE 0
                 END
             ), 0) FROM reservations WHERE utc_day = ?1",
@@ -367,7 +367,7 @@ impl SpendLedger {
             "SELECT COALESCE(SUM(
                 CASE
                     WHEN status = 'SETTLED' THEN COALESCE(settled_micro_usd, 0)
-                    WHEN status IN ('RESERVED', 'PENDING_APPROVAL') THEN reserved_micro_usd
+                    WHEN status IN ('RESERVED', 'PENDING_APPROVAL') THEN MAX(reserved_micro_usd, COALESCE(settled_micro_usd, 0))
                     ELSE 0
                 END
             ), 0) FROM reservations WHERE utc_month = ?1",
@@ -444,7 +444,7 @@ impl SpendLedger {
             .ok_or_else(|| PolicyViolation::ReservationNotFound(reservation_id.0.clone()))?;
         let reserved_micro_usd = reserved_i64.max(0) as u64;
 
-        if current_status != "RESERVED" && current_status != "PENDING_APPROVAL" {
+        if current_status != "RESERVED" {
             return Err(PolicyViolation::InvalidTransition {
                 reservation_id: reservation_id.0.clone(),
                 from: current_status,
@@ -454,8 +454,7 @@ impl SpendLedger {
 
         let requires_approval = human_approval_threshold_micro_usd > 0
             && (actual_micro_usd > human_approval_threshold_micro_usd
-                || reserved_micro_usd > human_approval_threshold_micro_usd)
-            && current_status != "PENDING_APPROVAL";
+                || reserved_micro_usd > human_approval_threshold_micro_usd);
 
         let target_status = if requires_approval {
             "PENDING_APPROVAL"
@@ -585,6 +584,21 @@ impl SpendLedger {
         let approval_id = Uuid::new_v4().to_string();
         let ts = Utc::now().to_rfc3339();
         let payload_json = canonical_json_string(payload);
+        // An unexecuted tool call is held explicitly, outside the stale reservation reaper.
+        if let Some(id) = reservation_id {
+            let updated = tx.execute(
+                "UPDATE reservations SET status = 'PENDING_APPROVAL', settled_micro_usd = 0, updated_at_utc = ?1
+                 WHERE reservation_id = ?2 AND agent_id = ?3 AND status = 'RESERVED' AND reserved_micro_usd = ?4",
+                params![ts, id, agent_id, amount_micro_usd as i64],
+            )?;
+            if updated != 1 || kind != "MCP_TOOLS_CALL" {
+                return Err(PolicyViolation::ReservationNotFound(id.to_string()));
+            }
+            Self::append_chain_row_tx(
+                &tx, id, "MCP_HOLD", agent_id, 0, "PENDING_APPROVAL", &ts,
+                &canonical_json_string(&serde_json::json!({"approval_id":approval_id})),
+            )?;
+        }
         tx.execute(
             "INSERT INTO approval_queue
              (approval_id, reservation_id, agent_id, kind, amount_micro_usd, payload_json, status, created_at_utc, decided_at_utc)
@@ -653,7 +667,7 @@ impl SpendLedger {
         let existing: Option<ApprovalItem> = tx
             .query_row(
                 "SELECT approval_id, reservation_id, agent_id, kind, amount_micro_usd, payload_json, status, created_at_utc, decided_at_utc
-                 FROM approval_queue WHERE approval_id = ?1",
+                 FROM approval_queue WHERE approval_id = ?1 AND status = 'PENDING'",
                 params![approval_id],
                 |r| {
                     Ok(ApprovalItem {
@@ -680,16 +694,21 @@ impl SpendLedger {
             params![new_status, ts, approval_id],
         )?;
         if let Some(ref res_id) = item.reservation_id {
-            let res_status = if approved { "SETTLED" } else { "DENIED" };
-            let settled_val = if approved {
-                item.amount_micro_usd as i64
+            // Provider usage has already happened. A denial must never erase incurred costs.
+            // Conversely an MCP call stopped before execution cannot be booked as a payment.
+            let (res_status, settled_val) = if item.kind == "SETTLEMENT_HOLD" {
+                ("SETTLED", item.amount_micro_usd as i64)
             } else {
-                0
+                ("RELEASED", 0)
             };
-            tx.execute(
-                "UPDATE reservations SET status = ?1, settled_micro_usd = ?2, updated_at_utc = ?3 WHERE reservation_id = ?4",
-                params![res_status, settled_val, ts, res_id],
+            let changed = tx.execute(
+                "UPDATE reservations SET status = ?1, settled_micro_usd = ?2, updated_at_utc = ?3
+                 WHERE reservation_id = ?4 AND agent_id = ?5 AND status = 'PENDING_APPROVAL'",
+                params![res_status, settled_val, ts, res_id, item.agent_id],
             )?;
+            if changed != 1 {
+                return Err(PolicyViolation::ReservationNotFound(res_id.clone()));
+            }
             let meta = canonical_json_string(&serde_json::json!({
                 "approval_id": approval_id,
                 "decision": new_status
@@ -880,7 +899,7 @@ impl SpendLedger {
             "SELECT COALESCE(SUM(
                 CASE
                     WHEN status = 'SETTLED' THEN COALESCE(settled_micro_usd, 0)
-                    WHEN status IN ('RESERVED', 'PENDING_APPROVAL') THEN reserved_micro_usd
+                    WHEN status IN ('RESERVED', 'PENDING_APPROVAL') THEN MAX(reserved_micro_usd, COALESCE(settled_micro_usd, 0))
                     ELSE 0
                 END
             ), 0) FROM reservations WHERE utc_day = ?1",
@@ -891,7 +910,7 @@ impl SpendLedger {
             "SELECT COALESCE(SUM(
                 CASE
                     WHEN status = 'SETTLED' THEN COALESCE(settled_micro_usd, 0)
-                    WHEN status IN ('RESERVED', 'PENDING_APPROVAL') THEN reserved_micro_usd
+                    WHEN status IN ('RESERVED', 'PENDING_APPROVAL') THEN MAX(reserved_micro_usd, COALESCE(settled_micro_usd, 0))
                     ELSE 0
                 END
             ), 0) FROM reservations WHERE utc_month = ?1",

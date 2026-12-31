@@ -1,0 +1,21 @@
+version = "1.0"
+max_call_usd = 2.50
+daily_cap_usd = 14.00
+monthly_cap_usd = 250.00
+human_approval_threshold_usd = 2.00
+max_requests_per_min = 120
+reservation_ttl_secs = 300
+egress_dlp_mode = "block"
+allowed_upstreams = ["https://api.openai.com","https://api.anthropic.com","http://127.0.0.1:9337"]
+
+[loop_breaker]
+max_identical_calls_per_min = 3
+max_tokens_per_task = 120000
+action_on_trip = "block"
+
+[mcp_pinning]
+enforce_manifest_hash = true
+strip_untrusted_memos = true
+
+[mcp_pinning.pinned_tools]
+# Add verified tool hashes before use
