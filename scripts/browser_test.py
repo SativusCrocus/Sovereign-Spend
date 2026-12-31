@@ -40,7 +40,12 @@ with sync_playwright() as pw:
 
     for video, duration in [("launch", 52), ("walkthrough", 56)]:
         click(f'[data-video="{video}"]')
-        page.wait_for_function("document.querySelector('video').currentTime > 0")
+        for _ in range(50):
+            page.wait_for_timeout(100)
+            if page.locator("video").evaluate("el => el.currentTime") > 0:
+                break
+        else:
+            raise AssertionError(f"{video} did not start playing")
         assert abs(page.locator("video").evaluate("el => el.duration") - duration) < 0.1
         page.keyboard.press("Escape")
         page.wait_for_selector("video", state="detached")
